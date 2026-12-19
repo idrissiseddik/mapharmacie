@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Solde Fidélité - Pharmacie</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <style>
+        :root {
+            --pharma-primary: #059669;
+            --pharma-primary-dark: #047857;
+            --pharma-primary-light: #d1fae5;
+            --pharma-teal: #0d9488;
+            --pharma-bg: #f0f7f4;
+            --pharma-card: #ffffff;
+            --pharma-text: #1e293b;
+            --pharma-muted: #64748b;
+            --header-height: 64px;
+            --footer-height: 48px;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--pharma-bg);
+            color: var(--pharma-text);
+            margin: 0;
+            padding-top: var(--header-height);
+            padding-bottom: calc(var(--footer-height) + 24px);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .app-header {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--header-height);
+            background: linear-gradient(135deg, var(--pharma-primary), var(--pharma-teal));
+            color: #fff; z-index: 1030; box-shadow: 0 2px 12px rgba(5, 150, 105, 0.25);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 1rem;
+        }
+        .brand-logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.05rem; }
+        .brand-icon {
+            width: 38px; height: 38px; background: rgba(255,255,255,0.2);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .app-footer {
+            position: fixed; bottom: 0; left: 0; right: 0; height: var(--footer-height);
+            background: #fff; border-top: 1px solid #e2e8f0; z-index: 1020;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; color: var(--pharma-muted); font-weight: 500;
+        }
+        .app-footer span { color: var(--pharma-primary-dark); font-weight: 700; }
+        .app-container { max-width: 960px; margin: 0 auto; padding: 1rem; }
+        .pharma-card {
+            background: var(--pharma-card); border: 1px solid rgba(5, 150, 105, 0.12);
+            border-radius: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); overflow: hidden;
+        }
+        .portal-switch {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;
+            background: #e2e8f0; padding: 0.35rem; border-radius: 14px; margin-bottom: 1.5rem;
+        }
+        .portal-btn {
+            border: none; background: transparent; padding: 0.75rem 0.5rem;
+            border-radius: 10px; font-weight: 600; font-size: 0.92rem; color: #475569;
+            display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+        }
+        .portal-btn.active { background: #fff; color: var(--pharma-primary-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .btn-pharma {
+            background: linear-gradient(135deg, var(--pharma-primary), var(--pharma-teal));
+            color: #fff; border: none; border-radius: 12px; font-weight: 600; padding: 0.75rem 1.25rem;
+        }
+        .btn-pharma-outline {
+            background: #fff; color: var(--pharma-primary-dark);
+            border: 1.5px solid var(--pharma-primary); border-radius: 12px; font-weight: 600; padding: 0.65rem 1rem;
+        }
+        .form-control, .form-select { border-radius: 12px; padding: 0.7rem 0.95rem; border: 1.5px solid #cbd5e1; }
+        .form-control-color { padding: 0.25rem; height: 44px; }
+        .kpi-card {
+            background: #fff; border-radius: 16px; padding: 1rem;
+            border: 1px solid rgba(5,150,105,0.12); display: flex; align-items: center; gap: 0.85rem; height: 100%;
+        }
+        .kpi-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+        .kpi-value { font-size: 1.3rem; font-weight: 800; line-height: 1.15; }
+        .kpi-label { font-size: 0.78rem; color: var(--pharma-muted); font-weight: 600; margin-top: 2px; }
+        .admin-nav { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.4rem; margin-bottom: 1rem; scrollbar-width: none; }
+        .admin-nav::-webkit-scrollbar { display: none; }
+        .admin-nav-btn {
+            white-space: nowrap; border: 1.5px solid #e2e8f0; background: #fff; color: #475569;
+            border-radius: 12px; padding: 0.6rem 1rem; font-size: 0.88rem; font-weight: 600;
+            display: flex; align-items: center; gap: 0.45rem;
+        }
+        .admin-nav-btn.active { background: var(--pharma-primary); border-color: var(--pharma-primary); color: #fff; }
+        .calc-preview {
+            background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+            border: 1.5px dashed var(--pharma-primary); border-radius: 14px; padding: 1rem;
+        }
+        .calc-row { display: flex; justify-content: space-between; padding: 0.35rem 0; font-size: 0.92rem; }
+        .calc-row.total { border-top: 1px solid rgba(5,150,105,0.25); margin-top: 0.35rem; padding-top: 0.6rem; font-weight: 800; font-size: 1.05rem; color: var(--pharma-primary-dark); }
+        .client-picker-btn {
+            width: 100%; text-align: left; background: #f8fafc; border: 1.5px dashed #94a3b8;
+            border-radius: 12px; padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between;
+        }
+        .client-picker-btn.selected { border-color: var(--pharma-primary); background: #ecfdf5; border-style: solid; }
+        .balance-hero {
+            background: linear-gradient(135deg, var(--pharma-primary), var(--pharma-teal));
+            color: #fff; border-radius: 20px; padding: 1.5rem; box-shadow: 0 8px 24px rgba(5,150,105,0.28);
+        }
+        .balance-amount { font-size: 2.4rem; font-weight: 800; }
+        .qr-box {
+            display: inline-flex; flex-direction: column; align-items: center;
+            background: #fff; padding: 1rem; border-radius: 16px; border: 1.5px solid #d1fae5;
+        }
+        #qrReaderContainer { width: 100%; border-radius: 14px; overflow: hidden; background: #0f172a; }
+        .client-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 0.9rem 1rem; margin-bottom: 0.7rem; }
+        .badge-balance { background: var(--pharma-primary-light); color: var(--pharma-primary-dark); font-weight: 700; padding: 0.4rem 0.7rem; border-radius: 10px; font-size: 0.88rem; }
+        .tx-item {
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--pharma-primary);
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .tx-item.withdraw { border-left-color: #f59e0b; background: #fffbeb; border-color: #fde68a; }
+        .tx-item.mixed { border-left-color: #0284c7; background: #f0f9ff; border-color: #bae6fd; }
+        .tx-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.55rem; flex-wrap: wrap; }
+        .tx-badge { font-size: 0.72rem; font-weight: 700; padding: 0.22rem 0.55rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.3rem; }
+        .tx-badge.purchase { background: #d1fae5; color: #047857; }
+        .tx-badge.withdraw { background: #fef3c7; color: #b45309; }
+        .tx-badge.mixed { background: #e0f2fe; color: #0369a1; }
+        .tx-date { font-size: 0.75rem; color: var(--pharma-muted); font-weight: 500; }
+        .tx-details { display: flex; flex-direction: column; gap: 0.28rem; font-size: 0.82rem; }
+        .tx-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+        .tx-row .tx-label { color: var(--pharma-muted); }
+        .tx-row.tx-total { border-top: 1px dashed #cbd5e1; margin-top: 0.25rem; padding-top: 0.35rem; font-weight: 700; }
+        .tx-note { margin-top: 0.45rem; padding: 0.35rem 0.6rem; background: rgba(255,255,255,0.75); border-radius: 8px; font-size: 0.78rem; color: #334155; border: 1px solid #e2e8f0; }
+        .tx-ref { margin-top: 0.4rem; font-size: 0.68rem; color: #94a3b8; text-align: right; font-family: monospace; }
+        .picker-item { padding: 0.75rem 1rem; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 0.5rem; cursor: pointer; }
+        .hidden { display: none !important; }
+        .cursor-pointer { cursor: pointer; }
+
+        /* GLOBAL LOADER OVERLAY */
+        #globalLoader {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.18s ease, visibility 0.18s ease;
+        }
+        #globalLoader.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+        .loader-card {
+            background: #ffffff;
+            border: 1px solid rgba(5, 150, 105, 0.16);
+            border-radius: 18px;
+            padding: 1.35rem 1.75rem;
+            min-width: 240px;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
+        }
+        .loader-spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid #e2e8f0;
+            border-top-color: var(--pharma-primary);
+            border-right-color: var(--pharma-teal);
+            border-radius: 50%;
+            margin: 0 auto 0.85rem;
+            animation: pharmaSpin 0.75s linear infinite;
+        }
+        .loader-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--pharma-text);
+            margin: 0;
+        }
+        .loader-sub {
+            font-size: 0.78rem;
+            color: var(--pharma-muted);
+            margin-top: 0.2rem;
+        }
+        @keyframes pharmaSpin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="brand-logo">
+            <div class="brand-icon"><i class="fa-solid fa-prescription-bottle-medical"></i></div>
+            <div>
+                <div id="uiAppName">Solde Fidélité</div>
+                <div style="font-size: 0.7rem; font-weight: 500; opacity: 0.9;">
+                    <span id="uiPharmaName">Pharmacie</span> &bull; <span class="js-bonus-rate">3</span>% Bonus
+                </div>
+            </div>
+        </div>
+        <div id="headerActions" class="hidden">
+            <button class="btn btn-sm btn-light text-success fw-semibold rounded-pill px-3" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> Déconnexion
+            </button>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- LOGIN -->
+        <section id="loginView">
+            <div class="row justify-content-center mt-2 mt-md-4">
+                <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+                    <div class="pharma-card p-4">
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width:64px;height:64px;background:var(--pharma-primary-light);color:var(--pharma-primary-dark);font-size:1.8rem;">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1" id="uiWelcomeTitle">Bienvenue</h4>
+                            <p class="text-muted small mb-0">Gestion du programme de fidélité (<span class="js-bonus-rate">3</span>% à chaque achat)</p>
+                        </div>
+
+                        <div class="portal-switch">
+                            <button type="button" class="portal-btn active" id="tabBtnClient" onclick="switchLoginPortal('client')"><i class="fa-solid fa-user"></i> Accès Client</button>
+                            <button type="button" class="portal-btn" id="tabBtnPharma" onclick="switchLoginPortal('pharma')"><i class="fa-solid fa-user-doctor"></i> Pharmacie</button>
+                        </div>
+
+                        <form id="clientLoginForm" onsubmit="handleClientLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Numéro de téléphone</label>
+                                <input type="tel" id="clientLoginPhone" class="form-control" placeholder="Ex: 0612345678" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Code d'accès</label>
+                                <input type="password" id="clientLoginCode" class="form-control" placeholder="Ex: 01234 ou AB12C" required>
+                            </div>
+                            <button type="submit" class="btn btn-pharma w-100 mt-2"><i class="fa-solid fa-right-to-bracket me-2"></i> Consulter mon solde</button>
+                        </form>
+
+                        <form id="pharmaLoginForm" class="hidden" onsubmit="handlePharmaLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Mot de passe Pharmacie</label>
+                                <input type="password" id="pharmaLoginPass" class="form-control" placeholder="Mot de passe administrateur" required>
+                            </div>
+                            <button type="submit" class="btn btn-pharma w-100 mt-2"><i class="fa-solid fa-unlock-keyhole me-2"></i> Accéder au tableau de bord</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN -->
+        <section id="adminView" class="hidden">
+            <div class="row g-2 g-md-3 mb-3">
+                <div class="col-6 col-md-4"><div class="kpi-card"><div class="kpi-icon" style="background:#d1fae5;color:#059669;"><i class="fa-solid fa-users"></i></div><div><div class="kpi-value" id="kpiClients">0</div><div class="kpi-label">Clients inscrits</div></div></div></div>
+                <div class="col-6 col-md-4"><div class="kpi-card"><div class="kpi-icon" style="background:#ccfbf1;color:#0d9488;"><i class="fa-solid fa-wallet"></i></div><div><div class="kpi-value" id="kpiTotalBalance">0.00 <small class="fs-6 fw-semibold js-currency">DH</small></div><div class="kpi-label">Solde total</div></div></div></div>
+                <div class="col-12 col-md-4"><div class="kpi-card"><div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fa-solid fa-bag-shopping"></i></div><div><div class="kpi-value" id="kpiTotalPurchases">0.00 <small class="fs-6 fw-semibold js-currency">DH</small></div><div class="kpi-label">Total achats</div></div></div></div>
+            </div>
+
+            <nav class="admin-nav">
+                <button class="admin-nav-btn active" data-tab="tx" onclick="switchAdminTab('tx')"><i class="fa-solid fa-cash-register"></i> Opération</button>
+                <button class="admin-nav-btn" data-tab="register" onclick="switchAdminTab('register')"><i class="fa-solid fa-user-plus"></i> Inscription</button>
+                <button class="admin-nav-btn" data-tab="clients" onclick="switchAdminTab('clients')"><i class="fa-solid fa-address-book"></i> Clients</button>
+                <button class="admin-nav-btn" data-tab="settings" onclick="switchAdminTab('settings')"><i class="fa-solid fa-gear"></i> Paramètres</button>
+            </nav>
+
+            <div id="adminTab-tx" class="pharma-card p-3 p-md-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Client sélectionné *</label>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="client-picker-btn" id="selectedClientBtn" onclick="openClientPicker()">
+                            <div id="selectedClientDisplay"><span class="text-muted"><i class="fa-solid fa-magnifying-glass me-2"></i>Choisir un client...</span></div>
+                            <i class="fa-solid fa-chevron-right text-muted"></i>
+                        </button>
+                        <button type="button" class="btn btn-pharma px-3" onclick="openQrScanner('tx')"><i class="fa-solid fa-qrcode fs-5"></i></button>
+                    </div>
+                    <input type="hidden" id="txClientPhone">
+                </div>
+
+                <div class="btn-group w-100 mb-3">
+                    <input type="radio" class="btn-check" name="txType" id="txTypePurchase" value="purchase" checked onchange="toggleTxMode()">
+                    <label class="btn btn-outline-success fw-semibold" for="txTypePurchase">Achat (+<span class="js-bonus-rate">3</span>%)</label>
+                    <input type="radio" class="btn-check" name="txType" id="txTypeWithdraw" value="withdraw" onchange="toggleTxMode()">
+                    <label class="btn btn-outline-warning fw-semibold text-dark" for="txTypeWithdraw">Utiliser solde</label>
+                </div>
+
+                <form id="txForm" onsubmit="handleTransaction(event)">
+                    <div class="mb-3" id="txPurchaseAmountGroup">
+                        <label class="form-label fw-semibold small">Montant achat (<span class="js-currency">DH</span>) *</label>
+                        <input type="number" step="0.01" min="0" id="txPurchaseAmount" class="form-control form-control-lg fw-bold" oninput="updateTxPreview()">
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <label class="form-label fw-semibold small mb-0" id="txUseBalanceLabel">Utiliser solde</label>
+                            <span class="small text-muted">Dispo : <strong class="text-success" id="txAvailableBalance">0.00 DH</strong></span>
+                        </div>
+                        <div class="input-group">
+                            <input type="number" step="0.01" min="0" id="txUseBalance" class="form-control fw-bold" value="0" oninput="updateTxPreview()">
+                            <button type="button" class="btn btn-pharma-outline" onclick="useMaxBalance()">Max</button>
+                        </div>
+                        <div id="txBalanceError" class="alert alert-danger py-2 px-3 small mt-2 mb-0 hidden" role="alert"></div>
+                    </div>
+                    <div class="mb-3"><input type="text" id="txNote" class="form-control" placeholder="Note (optionnel)"></div>
+                    <div class="calc-preview mb-3">
+                        <div class="calc-row" id="previewNetRow"><span>Net à payer :</span><strong id="previewNetPay">0.00 DH</strong></div>
+                        <div class="calc-row" id="previewBonusRow"><span>Bonus :</span><strong class="text-success" id="previewBonus">+0.00 DH</strong></div>
+                        <div class="calc-row"><span>Solde utilisé :</span><strong id="previewUsed">-0.00 DH</strong></div>
+                        <div class="calc-row total"><span>Nouveau solde :</span><span id="previewNewBalance">0.00 DH</span></div>
+                    </div>
+                    <button type="submit" class="btn btn-pharma w-100 py-3">Valider</button>
+                </form>
+            </div>
+
+            <div id="adminTab-register" class="pharma-card p-3 p-md-4 hidden">
+                <form id="registerClientForm" onsubmit="handleRegisterClient(event)">
+                    <div class="mb-3"><label class="form-label fw-semibold small">Nom complet *</label><input type="text" id="regName" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold small">Téléphone *</label><input type="tel" id="regPhone" class="form-control" placeholder="06..." required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold small">Solde initial</label><input type="number" step="0.01" min="0" id="regInitialBalance" class="form-control" value="0"></div>
+                    <button type="submit" class="btn btn-pharma w-100 py-3">Inscrire &amp; générer QR</button>
+                </form>
+            </div>
+
+            <div id="adminTab-clients" class="pharma-card p-3 p-md-4 hidden">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Clients</h5>
+                    <button class="btn btn-sm btn-pharma" onclick="openQrScanner('clients')"><i class="fa-solid fa-qrcode me-1"></i> Scanner</button>
+                </div>
+                <input type="text" id="clientSearchInput" class="form-control mb-3" placeholder="Recherche..." oninput="renderClientsList()">
+                <div id="clientsListContainer"></div>
+            </div>
+
+            <div id="adminTab-settings" class="pharma-card p-3 p-md-4 hidden">
+                <form id="bonusRateForm" class="mb-4" onsubmit="handleSaveBonusRate(event)">
+                    <label class="form-label fw-semibold small">Taux bonus (%)</label>
+                    <div class="input-group mb-2"><input type="number" id="settingBonusRate" class="form-control" min="0" max="100" step="0.1" value="3" required><span class="input-group-text">%</span></div>
+                    <button class="btn btn-pharma">Enregistrer</button>
+                </form>
+
+                <div class="p-3 bg-light rounded-3 mb-4">
+                    <h6 class="fw-bold mb-2">Mots de passe Admin</h6>
+                    <form id="addAdminPassForm" class="row g-2 mb-3" onsubmit="handleAddAdminPassword(event)">
+                        <div class="col-sm-5"><input type="text" id="newAdminPassLabel" class="form-control" placeholder="Libellé" required></div>
+                        <div class="col-sm-5"><input type="password" id="newAdminPassValue" class="form-control" placeholder="Mot de passe" minlength="4" required></div>
+                        <div class="col-sm-2 d-grid"><button class="btn btn-pharma"><i class="fa-solid fa-plus"></i></button></div>
+                    </form>
+                    <div id="adminPasswordsList"></div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h6 class="fw-bold mb-0">Apparence</h6>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetBrandingSettings()">Réinitialiser</button>
+                    </div>
+                    <form id="brandingForm" onsubmit="handleSaveBranding(event)">
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-6"><input type="text" id="brandAppName" class="form-control" placeholder="Nom app" oninput="previewBrandingLive()"></div>
+                            <div class="col-sm-6"><input type="text" id="brandPharmaName" class="form-control" placeholder="Nom pharmacie" oninput="previewBrandingLive()"></div>
+                            <div class="col-sm-6"><input type="text" id="brandWelcomeTitle" class="form-control" placeholder="Titre accueil" oninput="previewBrandingLive()"></div>
+                            <div class="col-sm-6"><input type="text" id="brandCurrency" class="form-control" placeholder="DH" maxlength="6" oninput="previewBrandingLive()"></div>
+                            <div class="col-6 col-md-3"><input type="color" id="brandColorPrimary" class="form-control form-control-color w-100" value="#059669" oninput="previewBrandingLive()"></div>
+                            <div class="col-6 col-md-3"><input type="color" id="brandColorDark" class="form-control form-control-color w-100" value="#047857" oninput="previewBrandingLive()"></div>
+                            <div class="col-6 col-md-3"><input type="color" id="brandColorTeal" class="form-control form-control-color w-100" value="#0d9488" oninput="previewBrandingLive()"></div>
+                            <div class="col-6 col-md-3"><input type="color" id="brandColorBg" class="form-control form-control-color w-100" value="#f0f7f4" oninput="previewBrandingLive()"></div>
+                        </div>
+                        <button class="btn btn-pharma">Enregistrer l'apparence</button>
+                    </form>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-pharma-outline" onclick="exportDataJSON()">Exporter</button>
+                    <label class="btn btn-outline-secondary rounded-3 mb-0 cursor-pointer">Importer <input type="file" accept=".json" class="hidden" onchange="importDataJSON(event)"></label>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLIENT -->
+        <section id="clientView" class="hidden">
+            <div class="balance-hero mb-3">
+                <div class="small opacity-75">Bienvenue,</div>
+                <h4 class="fw-bold mb-0" id="cViewName">--</h4>
+                <div class="small opacity-90 mt-1" id="cViewPhone">--</div>
+                <div class="mt-4">
+                    <div class="small opacity-75">Solde Fidélité</div>
+                    <div class="balance-amount" id="cViewBalance">0.00 DH</div>
+                </div>
+            </div>
+            <div class="pharma-card p-3 mb-3 text-center">
+                <div class="qr-box"><div id="clientQrCanvas"></div><div class="small fw-semibold mt-2" id="clientQrCaption">--</div></div>
+                <div class="mt-3"><button class="btn btn-sm btn-pharma-outline" onclick="downloadClientQr()">Télécharger QR</button></div>
+            </div>
+            <button class="btn btn-pharma-outline w-100 mb-3" data-bs-toggle="modal" data-bs-target="#clientChangeCodeModal">Changer mon code</button>
+            <div class="pharma-card p-3">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-clock-rotate-left me-2 text-success"></i>Historique détaillé des opérations</h6>
+                <div id="clientHistoryContainer"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FIXED FOOTER -->
+    <footer class="app-footer">Développé par &nbsp;<span>M.Seddik ELidrissi</span></footer>
+
+    <!-- GLOBAL LOADER OVERLAY -->
+    <div id="globalLoader" role="status" aria-live="polite" aria-hidden="true">
+        <div class="loader-card">
+            <div class="loader-spinner"></div>
+            <p class="loader-title" id="globalLoaderMessage">En cours d'exécution...</p>
+            <div class="loader-sub">Veuillez patienter</div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal fade" id="qrScannerModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4"><div class="modal-header border-0"><h5 class="modal-title fw-bold">Scanner QR</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div id="qrReaderContainer"></div><div class="small text-muted text-center mt-2" id="qrStatusText"></div></div></div></div></div>
+    <div class="modal fade" id="clientPickerModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content rounded-4"><div class="modal-header border-0"><h5 class="modal-title fw-bold">Choisir client</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" id="pickerSearchInput" class="form-control mb-3" oninput="renderPickerList()"><div id="pickerListContainer"></div></div></div></div></div>
+    <div class="modal fade" id="adminHistoryModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content rounded-4"><div class="modal-header border-0"><div><h5 class="modal-title fw-bold" id="histModalTitle"></h5><div class="small text-muted" id="histModalSubtitle"></div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="histModalBody"></div></div></div></div>
+    <div class="modal fade" id="clientChangeCodeModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4"><div class="modal-header border-0"><h5 class="modal-title fw-bold">Nouveau code</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><form onsubmit="handleClientChangeCode(event)"><div class="modal-body"><input type="password" id="cOldCode" class="form-control mb-2" placeholder="Code actuel" required><input type="text" id="cNewCode" class="form-control" placeholder="Nouveau code" minlength="4" required></div><div class="modal-footer border-0"><button class="btn btn-pharma">Valider</button></div></form></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <script>
+        // =====================================================================
+        // COLLE ICI TON LIEN WEB APP (APPS SCRIPT /exec) :
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxytO7XbQy8OmNO28E7giQsTA1qozxZMqTBOe7FUP9FErtjushiIXdhTRF9e7ZbcO6v/exec';
+        // =====================================================================
+
+        const CACHE_KEY = 'app_cache_v1';
+        const QR_PREFIX = 'CLIENT:';
+        const DEFAULT_BRANDING = {
+            appName: 'Solde Fidélité', pharmaName: 'Pharmacie', welcomeTitle: 'Bienvenue',
+            currency: 'DH', colorPrimary: '#059669', colorDark: '#047857', colorTeal: '#0d9488', colorBg: '#f0f7f4'
+        };
+
+        let db = {
+            adminPasswords: [{ id: 'PWD-DEFAULT', label: 'Principal', password: 'Seddik' }],
+            bonusRate: 3, branding: { ...DEFAULT_BRANDING }, clients: [], transactions: []
+        };
+        let currentSession = null, qrScannerInstance = null, qrScannerMode = 'tx';
+        let pickerModalInstance, histModalInstance, clientChangeCodeModalInstance, qrScannerModalInstance;
+        let activeLoaderCount = 0;
+
+        function showLoader(message = "En cours d'exécution...") {
+            activeLoaderCount++;
+            const el = document.getElementById('globalLoader');
+            const msgEl = document.getElementById('globalLoaderMessage');
+            if (msgEl && message) msgEl.textContent = message;
+            if (el) {
+                el.classList.add('show');
+                el.setAttribute('aria-hidden', 'false');
+            }
+        }
+
+        function hideLoader() {
+            activeLoaderCount = Math.max(0, activeLoaderCount - 1);
+            if (activeLoaderCount === 0) {
+                const el = document.getElementById('globalLoader');
+                if (el) {
+                    el.classList.remove('show');
+                    el.setAttribute('aria-hidden', 'true');
+                }
+            }
+        }
+
+        async function runWithLoader(fn, message = "En cours d'exécution...") {
+            showLoader(message);
+            try {
+                return await fn();
+            } finally {
+                hideLoader();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            pickerModalInstance = new bootstrap.Modal(document.getElementById('clientPickerModal'));
+            histModalInstance = new bootstrap.Modal(document.getElementById('adminHistoryModal'));
+            clientChangeCodeModalInstance = new bootstrap.Modal(document.getElementById('clientChangeCodeModal'));
+            qrScannerModalInstance = new bootstrap.Modal(document.getElementById('qrScannerModal'));
+            document.getElementById('qrScannerModal').addEventListener('hidden.bs.modal', stopQrScanner);
+
+            loadCache();
+            applyBonusRateUI();
+            applyBrandingUI();
+            await syncFromCloud();
+        });
+
+        function hasApi() { return API_URL && API_URL.startsWith('https://script.google.com/'); }
+
+        function loadCache() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return;
+                const p = JSON.parse(raw);
+                db = { ...db, ...p, branding: { ...DEFAULT_BRANDING, ...(p.branding || {}) } };
+            } catch {}
+        }
+
+        function saveCache() {
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch {}
+        }
+
+        async function apiGet(params, loaderMessage = "En cours d'exécution...") {
+            if (!hasApi()) return null;
+            return await runWithLoader(async () => {
+                const url = new URL(API_URL);
+                Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+                const res = await fetch(url.toString(), { method: 'GET' });
+                return await res.json();
+            }, loaderMessage);
+        }
+
+        async function apiPost(payload, loaderMessage = "En cours d'exécution...") {
+            if (!hasApi()) return { ok: true };
+            return await runWithLoader(async () => {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return await res.json();
+            }, loaderMessage);
+        }
+
+        async function syncFromCloud() {
+            return await runWithLoader(async () => {
+                try {
+                    const data = await apiGet({ action: 'bootstrap' }, "En cours d'exécution...");
+                    if (!data || !data.ok) return;
+                    db.bonusRate = Number(data.bonusRate) || 3;
+                    db.branding = { ...DEFAULT_BRANDING, ...(data.branding || {}) };
+                    db.adminPasswords = data.adminPasswords || db.adminPasswords;
+                    db.clients = data.clients || [];
+                    db.transactions = data.transactions || [];
+                    saveCache();
+                    applyBonusRateUI();
+                    applyBrandingUI();
+                    if (currentSession?.role === 'admin') { updateAdminKPIs(); renderClientsList(); renderAdminPasswordsList(); }
+                    if (currentSession?.role === 'client') renderClientDashboard();
+                } catch {}
+            }, "Actualisation en cours...");
+        }
+
+        function normalizePhone(p) { return String(p || '').replace(/\s+/g, '').replace(/[^0-9+]/g, ''); }
+        function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+        function formatDH(v) { return (Number(v) || 0).toFixed(2) + ' ' + (db.branding.currency || 'DH'); }
+        function formatDate(iso) { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }); }
+        function generateAccessCode(len = 5) { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({ length: len }, () => ch[Math.floor(Math.random() * ch.length)]).join(''); }
+
+        function applyBonusRateUI() {
+            document.querySelectorAll('.js-bonus-rate').forEach(el => el.textContent = db.bonusRate);
+            const inp = document.getElementById('settingBonusRate');
+            if (inp) inp.value = db.bonusRate;
+        }
+
+        function applyBrandingUI(custom) {
+            const b = custom || db.branding;
+            const r = document.documentElement;
+            r.style.setProperty('--pharma-primary', b.colorPrimary);
+            r.style.setProperty('--pharma-primary-dark', b.colorDark);
+            r.style.setProperty('--pharma-teal', b.colorTeal);
+            r.style.setProperty('--pharma-bg', b.colorBg);
+            document.title = `${b.appName} - ${b.pharmaName}`;
+            uiAppName.textContent = b.appName;
+            uiPharmaName.textContent = b.pharmaName;
+            uiWelcomeTitle.textContent = b.welcomeTitle;
+            document.querySelectorAll('.js-currency').forEach(el => el.textContent = b.currency);
+            const map = {
+                brandAppName: b.appName, brandPharmaName: b.pharmaName, brandWelcomeTitle: b.welcomeTitle,
+                brandCurrency: b.currency, brandColorPrimary: b.colorPrimary, brandColorDark: b.colorDark,
+                brandColorTeal: b.colorTeal, brandColorBg: b.colorBg
+            };
+            Object.entries(map).forEach(([id, v]) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; });
+        }
+
+        function readBrandingForm() {
+            return {
+                appName: brandAppName.value.trim() || DEFAULT_BRANDING.appName,
+                pharmaName: brandPharmaName.value.trim() || DEFAULT_BRANDING.pharmaName,
+                welcomeTitle: brandWelcomeTitle.value.trim() || DEFAULT_BRANDING.welcomeTitle,
+                currency: brandCurrency.value.trim() || DEFAULT_BRANDING.currency,
+                colorPrimary: brandColorPrimary.value, colorDark: brandColorDark.value,
+                colorTeal: brandColorTeal.value, colorBg: brandColorBg.value
+            };
+        }
+
+        function previewBrandingLive() { applyBrandingUI(readBrandingForm()); }
+
+        async function handleSaveBranding(e) {
+            e.preventDefault();
+            await runWithLoader(async () => {
+                db.branding = readBrandingForm();
+                saveCache(); applyBrandingUI();
+                await apiPost({ action: 'saveBranding', branding: db.branding }, "Enregistrement des paramètres...");
+            }, "Enregistrement des paramètres...");
+            Swal.fire({ icon: 'success', title: 'Enregistré', confirmButtonColor: db.branding.colorPrimary });
+        }
+
+        async function resetBrandingSettings() {
+            await runWithLoader(async () => {
+                db.branding = { ...DEFAULT_BRANDING };
+                saveCache(); applyBrandingUI();
+                await apiPost({ action: 'saveBranding', branding: db.branding }, "Réinitialisation des paramètres...");
+            }, "Réinitialisation des paramètres...");
+        }
+
+        function switchLoginPortal(p) {
+            const isC = p === 'client';
+            tabBtnClient.classList.toggle('active', isC); tabBtnPharma.classList.toggle('active', !isC);
+            clientLoginForm.classList.toggle('hidden', !isC); pharmaLoginForm.classList.toggle('hidden', isC);
+        }
+
+        async function handlePharmaLogin(e) {
+            e.preventDefault();
+            const pass = pharmaLoginPass.value;
+            let authorized = false;
+
+            await runWithLoader(async () => {
+                await syncFromCloud();
+                authorized = db.adminPasswords.some(x => x.password === pass);
+            }, "Connexion en cours...");
+
+            if (!authorized) {
+                return Swal.fire({ icon: 'error', title: 'Accès refusé', confirmButtonColor: '#059669' });
+            }
+            pharmaLoginPass.value = '';
+            currentSession = { role: 'admin' };
+            showView('adminView');
+            updateAdminKPIs(); renderClientsList(); renderAdminPasswordsList(); updateTxPreview();
+        }
+
+        async function handleClientLogin(e) {
+            e.preventDefault();
+            const phone = normalizePhone(clientLoginPhone.value);
+            const code = clientLoginCode.value.trim();
+            let client = null, txs = [];
+
+            await runWithLoader(async () => {
+                if (hasApi()) {
+                    try {
+                        const res = await apiGet({ action: 'clientLogin', phone, code }, "Connexion en cours...");
+                        if (res?.ok) { client = res.client; txs = res.transactions || []; }
+                    } catch {}
+                }
+                if (!client) {
+                    const local = db.clients.find(c => normalizePhone(c.phone) === phone && String(c.accessCode) === code);
+                    if (local) { client = local; txs = db.transactions.filter(t => normalizePhone(t.phone) === phone); }
+                }
+            }, "Connexion en cours...");
+
+            if (!client) return Swal.fire({ icon: 'error', title: 'Connexion échouée', confirmButtonColor: '#059669' });
+
+            clientLoginCode.value = '';
+            currentSession = { role: 'client', phone: client.phone, cachedClient: client, cachedTxs: txs };
+            showView('clientView');
+            renderClientDashboard();
+        }
+
+        function showView(id) {
+            ['loginView', 'adminView', 'clientView'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+            headerActions.classList.toggle('hidden', id === 'loginView');
+        }
+        function logout() { stopQrScanner(); currentSession = null; showView('loginView'); }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            ['tx', 'register', 'clients', 'settings'].forEach(t => document.getElementById('adminTab-' + t).classList.toggle('hidden', t !== tab));
+            if (tab === 'clients') renderClientsList();
+            if (tab === 'settings') renderAdminPasswordsList();
+        }
+
+        function updateAdminKPIs() {
+            const cur = escapeHtml(db.branding.currency || 'DH');
+            const totalBal = db.clients.reduce((s, c) => s + (Number(c.balance) || 0), 0);
+            const totalPur = db.transactions.filter(t => t.type === 'purchase').reduce((s, t) => s + (Number(t.purchaseAmount) || 0), 0);
+            kpiClients.textContent = db.clients.length;
+            kpiTotalBalance.innerHTML = `${totalBal.toFixed(2)} <small class="fs-6 fw-semibold">${cur}</small>`;
+            kpiTotalPurchases.innerHTML = `${totalPur.toFixed(2)} <small class="fs-6 fw-semibold">${cur}</small>`;
+        }
+
+        async function handleRegisterClient(e) {
+            e.preventDefault();
+            const name = regName.value.trim();
+            const phone = normalizePhone(regPhone.value);
+            const bal = Math.max(0, parseFloat(regInitialBalance.value) || 0);
+            if (db.clients.some(c => normalizePhone(c.phone) === phone)) {
+                return Swal.fire({ icon: 'error', title: 'Client existant', confirmButtonColor: '#059669' });
+            }
+            const client = { name, phone, accessCode: generateAccessCode(5), balance: bal, totalPurchases: 0, createdAt: new Date().toISOString() };
+            let res = null;
+
+            await runWithLoader(async () => {
+                db.clients.unshift(client);
+                saveCache(); updateAdminKPIs(); registerClientForm.reset();
+                res = await apiPost({ action: 'registerClient', client }, "Inscription en cours...");
+            }, "Inscription en cours...");
+
+            if (res && res.ok === false) return Swal.fire({ icon: 'error', title: res.error || 'Erreur', confirmButtonColor: '#059669' });
+
+            Swal.fire({
+                icon: 'success', title: 'Client inscrit !',
+                html: `<div><strong>Tél :</strong> ${escapeHtml(phone)}</div><div><strong>Code :</strong> ${escapeHtml(client.accessCode)}</div><div id="swalQr" class="d-flex justify-content-center mt-2"></div>`,
+                didOpen: () => renderQrIntoElement(swalQr, phone, 140),
+                confirmButtonColor: '#059669'
+            });
+        }
+
+        function openClientPicker() { pickerSearchInput.value = ''; renderPickerList(); pickerModalInstance.show(); }
+        function renderPickerList() {
+            const q = pickerSearchInput.value.toLowerCase().trim();
+            const list = db.clients.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+            pickerListContainer.innerHTML = list.map(c => `<div class="picker-item d-flex justify-content-between" onclick="selectClientForTx('${c.phone}')"><div><strong>${escapeHtml(c.name)}</strong><div class="small text-muted">${escapeHtml(c.phone)}</div></div><span class="badge-balance">${formatDH(c.balance)}</span></div>`).join('');
+        }
+        function selectClientForTx(phone) {
+            const c = db.clients.find(x => normalizePhone(x.phone) === normalizePhone(phone));
+            if (!c) return;
+            txClientPhone.value = c.phone;
+            selectedClientBtn.classList.add('selected');
+            selectedClientDisplay.innerHTML = `<strong>${escapeHtml(c.name)}</strong> <span class="text-muted">(${escapeHtml(c.phone)})</span>`;
+            txAvailableBalance.textContent = formatDH(c.balance);
+            txUseBalance.value = '0';
+            pickerModalInstance.hide();
+            updateTxPreview();
+        }
+        function toggleTxMode() {
+            const isP = txTypePurchase.checked;
+            txPurchaseAmountGroup.classList.toggle('hidden', !isP);
+            previewNetRow.classList.toggle('hidden', !isP);
+            previewBonusRow.classList.toggle('hidden', !isP);
+            updateTxPreview();
+        }
+        function useMaxBalance() {
+            const c = db.clients.find(x => x.phone === txClientPhone.value);
+            if (!c) return;
+            const isP = txTypePurchase.checked;
+            const pur = Math.max(0, parseFloat(txPurchaseAmount.value) || 0);
+            txUseBalance.value = (isP ? Math.min(pur, c.balance) : c.balance).toFixed(2);
+            updateTxPreview();
+        }
+        function updateTxPreview() {
+            const c = db.clients.find(x => x.phone === txClientPhone.value);
+            const avail = c ? Number(c.balance) : 0;
+            const isP = txTypePurchase.checked;
+            const pur = isP ? Math.max(0, parseFloat(txPurchaseAmount.value) || 0) : 0;
+            const rawUseBal = Math.max(0, parseFloat(txUseBalance.value) || 0);
+            const errBox = document.getElementById('txBalanceError');
+
+            let errMsg = '';
+            if (c && rawUseBal > avail + 0.0001) {
+                const diff = rawUseBal - avail;
+                errMsg = `<i class="fa-solid fa-triangle-exclamation me-1"></i><strong>Solde fidélité insuffisant !</strong> Demandé : <strong>${formatDH(rawUseBal)}</strong> &bull; Disponible : <strong>${formatDH(avail)}</strong> &bull; Manque : <strong>${formatDH(diff)}</strong>.`;
+            } else if (c && isP && rawUseBal > 0 && pur <= 0) {
+                errMsg = `<i class="fa-solid fa-circle-info me-1"></i>Veuillez d'abord saisir le <strong>montant d'achat</strong> ou passer en mode <strong>Utiliser solde</strong>.`;
+            } else if (c && isP && pur > 0 && rawUseBal > pur + 0.0001) {
+                errMsg = `<i class="fa-solid fa-triangle-exclamation me-1"></i>Le solde demandé (<strong>${formatDH(rawUseBal)}</strong>) dépasse le montant de l'achat (<strong>${formatDH(pur)}</strong>). Max autorisé : <strong>${formatDH(Math.min(pur, avail))}</strong>.`;
+            }
+
+            if (errMsg) {
+                txUseBalance.classList.add('is-invalid');
+                if (errBox) { errBox.innerHTML = errMsg; errBox.classList.remove('hidden'); }
+            } else {
+                txUseBalance.classList.remove('is-invalid');
+                if (errBox) { errBox.innerHTML = ''; errBox.classList.add('hidden'); }
+            }
+
+            const maxA = isP ? Math.min(pur, avail) : avail;
+            const safeUseBal = Math.min(rawUseBal, maxA);
+            const bonus = isP ? Number((pur * db.bonusRate / 100).toFixed(2)) : 0;
+
+            previewNetPay.textContent = errMsg ? '--' : formatDH(Math.max(0, pur - safeUseBal));
+            previewBonus.textContent = '+' + formatDH(bonus);
+            previewUsed.textContent = errMsg ? '--' : '-' + formatDH(safeUseBal);
+            previewNewBalance.textContent = errMsg ? '--' : formatDH(Math.max(0, avail - safeUseBal + bonus));
+        }
+
+        async function handleTransaction(e) {
+            e.preventDefault();
+            const c = db.clients.find(x => x.phone === txClientPhone.value);
+            if (!c) {
+                return Swal.fire({
+                    icon: 'warning',
+                    title: 'Client non sélectionné',
+                    text: 'Veuillez choisir un client avant de valider l\'opération.',
+                    confirmButtonColor: db.branding.colorPrimary || '#059669'
+                });
+            }
+            const isP = txTypePurchase.checked;
+            const avail = Number(c.balance) || 0;
+            const pur = isP ? Math.max(0, parseFloat(txPurchaseAmount.value) || 0) : 0;
+            const useBal = Math.max(0, parseFloat(txUseBalance.value) || 0);
+
+            if (useBal > avail + 0.0001) {
+                const diff = useBal - avail;
+                txUseBalance.focus();
+                return Swal.fire({
+                    icon: 'error',
+                    title: 'Solde fidélité insuffisant',
+                    html: `
+                        <div class="text-start small p-3 rounded-3" style="background:#fef2f2;border:1px solid #fecaca;">
+                            <div class="mb-2"><strong>Client :</strong> ${escapeHtml(c.name)} (${escapeHtml(c.phone)})</div>
+                            <div class="d-flex justify-content-between mb-1"><span>Solde demandé :</span><strong class="text-danger">${formatDH(useBal)}</strong></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Solde disponible :</span><strong class="text-success">${formatDH(avail)}</strong></div>
+                            <div class="d-flex justify-content-between pt-2 mt-2" style="border-top:1px dashed #fca5a5;"><span>Montant manquant :</span><strong class="text-danger">${formatDH(diff)}</strong></div>
+                        </div>
+                        <div class="small text-muted mt-2">Veuillez saisir un montant inférieur ou égal à <strong>${formatDH(avail)}</strong>.</div>
+                    `,
+                    confirmButtonText: 'Corriger le montant',
+                    confirmButtonColor: '#dc2626'
+                });
+            }
+
+            if (isP && pur <= 0) {
+                txPurchaseAmount.focus();
+                return Swal.fire({
+                    icon: 'error',
+                    title: 'Montant d\'achat manquant',
+                    text: 'Veuillez saisir un montant d\'achat supérieur à 0.',
+                    confirmButtonColor: db.branding.colorPrimary || '#059669'
+                });
+            }
+
+            if (isP && useBal > pur + 0.0001) {
+                const maxAllowed = Math.min(pur, avail);
+                txUseBalance.focus();
+                return Swal.fire({
+                    icon: 'error',
+                    title: 'Montant supérieur à l\'achat',
+                    html: `
+                        <div class="text-start small p-3 rounded-3" style="background:#fef2f2;border:1px solid #fecaca;">
+                            <div class="d-flex justify-content-between mb-1"><span>Solde demandé :</span><strong class="text-danger">${formatDH(useBal)}</strong></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Montant de l'achat :</span><strong>${formatDH(pur)}</strong></div>
+                            <div class="d-flex justify-content-between pt-2 mt-2" style="border-top:1px dashed #fca5a5;"><span>Maximum utilisable :</span><strong class="text-success">${formatDH(maxAllowed)}</strong></div>
+                        </div>
+                        <div class="small text-muted mt-2">Le solde utilisé ne peut pas dépasser le montant de l'achat.</div>
+                    `,
+                    confirmButtonText: 'Corriger le montant',
+                    confirmButtonColor: '#dc2626'
+                });
+            }
+
+            if (!isP && useBal <= 0) {
+                txUseBalance.focus();
+                return Swal.fire({
+                    icon: 'error',
+                    title: 'Montant invalide',
+                    text: 'Veuillez saisir un montant de solde à utiliser supérieur à 0.',
+                    confirmButtonColor: db.branding.colorPrimary || '#059669'
+                });
+            }
+
+            const bonus = isP ? Number((pur * db.bonusRate / 100).toFixed(2)) : 0;
+            const newBal = Math.max(0, Number((avail - useBal + bonus).toFixed(2)));
+            c.balance = newBal;
+            if (isP) c.totalPurchases = Number(((c.totalPurchases || 0) + pur).toFixed(2));
+            const tx = {
+                id: 'TX-' + Date.now(), phone: c.phone, type: isP ? 'purchase' : 'withdraw',
+                purchaseAmount: pur, balanceUsed: useBal, netPaid: Math.max(0, pur - useBal),
+                bonusEarned: bonus, bonusRateUsed: isP ? db.bonusRate : 0,
+                balanceBefore: avail, balanceAfter: newBal,
+                note: txNote.value.trim(), date: new Date().toISOString()
+            };
+
+            await runWithLoader(async () => {
+                db.transactions.unshift(tx);
+                saveCache(); updateAdminKPIs();
+                txPurchaseAmount.value = ''; txUseBalance.value = '0'; txNote.value = '';
+                selectClientForTx(c.phone);
+                await apiPost({ action: 'recordTransaction', tx, clientUpdate: { balance: c.balance, totalPurchases: c.totalPurchases } }, "Validation de l'opération...");
+            }, "Validation de l'opération...");
+
+            Swal.fire({ icon: 'success', title: 'Validé', confirmButtonColor: '#059669' });
+        }
+
+        function renderClientsList() {
+            const q = (clientSearchInput.value || '').toLowerCase().trim();
+            const list = db.clients.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+            clientsListContainer.innerHTML = list.map(c => `
+                <div class="client-item">
+                    <div class="d-flex justify-content-between mb-2"><div><strong>${escapeHtml(c.name)}</strong><div class="small text-muted">${escapeHtml(c.phone)} &bull; Code: <strong>${escapeHtml(c.accessCode)}</strong></div></div><span class="badge-balance">${formatDH(c.balance)}</span></div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-success" onclick="openAdminHistory('${c.phone}')">Historique</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="showClientQrModal('${c.phone}')">QR</button>
+                        <button class="btn btn-sm btn-outline-danger ms-auto" onclick="deleteClient('${c.phone}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showClientQrModal(phone) {
+            const c = db.clients.find(x => x.phone === phone);
+            if (!c) return;
+            Swal.fire({ title: c.name, html: `<div id="admQr" class="d-flex justify-content-center my-2"></div>`, didOpen: () => renderQrIntoElement(admQr, phone, 180), confirmButtonColor: '#059669' });
+        }
+
+        function openAdminHistory(phone) {
+            const c = db.clients.find(x => x.phone === phone);
+            if (!c) return;
+            histModalTitle.textContent = c.name;
+            histModalSubtitle.textContent = `${c.phone} • ${formatDH(c.balance)}`;
+            histModalBody.innerHTML = renderTransactionsHTML(db.transactions.filter(t => t.phone === phone));
+            histModalInstance.show();
+        }
+
+        async function deleteClient(phone) {
+            const r = await Swal.fire({ title: 'Supprimer ?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!r.isConfirmed) return;
+            await runWithLoader(async () => {
+                db.clients = db.clients.filter(c => c.phone !== phone);
+                db.transactions = db.transactions.filter(t => t.phone !== phone);
+                saveCache(); updateAdminKPIs(); renderClientsList();
+                await apiPost({ action: 'deleteClient', phone }, "Suppression en cours...");
+            }, "Suppression en cours...");
+        }
+
+        function renderTransactionsHTML(txs) {
+            if (!txs || !txs.length) return '<div class="text-muted text-center py-3 small"><i class="fa-regular fa-folder-open d-block fs-4 mb-2 opacity-50"></i>Aucune opération enregistrée.</div>';
+            const sorted = [...txs].sort((a, b) => new Date(b.date) - new Date(a.date));
+            return sorted.map(t => {
+                const isPurchase = t.type === 'purchase';
+                const purchaseAmount = Number(t.purchaseAmount) || 0;
+                const balanceUsed = Number(t.balanceUsed) || 0;
+                const bonusEarned = Number(t.bonusEarned) || 0;
+                const bonusRateUsed = Number(t.bonusRateUsed) || 0;
+                const balanceAfter = Number(t.balanceAfter) || 0;
+                const netPaid = t.netPaid !== undefined ? Number(t.netPaid) : Math.max(0, purchaseAmount - balanceUsed);
+                const balanceBefore = t.balanceBefore !== undefined
+                    ? Number(t.balanceBefore)
+                    : Math.max(0, Number((balanceAfter + balanceUsed - bonusEarned).toFixed(2)));
+
+                const isMixed = isPurchase && balanceUsed > 0;
+                const itemClass = isMixed ? 'mixed' : (isPurchase ? '' : 'withdraw');
+                const badgeClass = isMixed ? 'mixed' : (isPurchase ? 'purchase' : 'withdraw');
+                const badgeIcon = isMixed ? 'fa-right-left' : (isPurchase ? 'fa-bag-shopping' : 'fa-wallet');
+                const badgeLabel = isMixed
+                    ? 'Achat + Utilisation solde'
+                    : (isPurchase ? 'Achat (+Bonus)' : 'Utilisation de solde');
+
+                const purchaseRows = isPurchase ? `
+                    <div class="tx-row">
+                        <span class="tx-label"><i class="fa-solid fa-receipt me-1 opacity-75"></i>Montant d'achat :</span>
+                        <strong>${formatDH(purchaseAmount)}</strong>
+                    </div>
+                    <div class="tx-row">
+                        <span class="tx-label"><i class="fa-solid fa-coins me-1 opacity-75"></i>Solde utilisé :</span>
+                        <strong class="${balanceUsed > 0 ? 'text-warning-emphasis' : 'text-muted'}">${balanceUsed > 0 ? '-' : ''}${formatDH(balanceUsed)}</strong>
+                    </div>
+                    <div class="tx-row">
+                        <span class="tx-label"><i class="fa-solid fa-money-bill-wave me-1 opacity-75"></i>Net à payer :</span>
+                        <strong>${formatDH(netPaid)}</strong>
+                    </div>
+                    <div class="tx-row">
+                        <span class="tx-label"><i class="fa-solid fa-gift me-1 opacity-75"></i>Bonus gagné (${bonusRateUsed}%) :</span>
+                        <strong class="text-success">+${formatDH(bonusEarned)}</strong>
+                    </div>
+                ` : `
+                    <div class="tx-row">
+                        <span class="tx-label"><i class="fa-solid fa-coins me-1 opacity-75"></i>Solde utilisé (retiré) :</span>
+                        <strong class="text-danger">-${formatDH(balanceUsed)}</strong>
+                    </div>
+                `;
+
+                const noteHtml = t.note
+                    ? `<div class="tx-note"><i class="fa-regular fa-note-sticky me-1 text-muted"></i><strong>Note :</strong> ${escapeHtml(t.note)}</div>`
+                    : '';
+
+                return `
+                    <div class="tx-item ${itemClass}">
+                        <div class="tx-header">
+                            <span class="tx-badge ${badgeClass}"><i class="fa-solid ${badgeIcon}"></i>${badgeLabel}</span>
+                            <span class="tx-date"><i class="fa-regular fa-calendar me-1"></i>${formatDate(t.date)}</span>
+                        </div>
+                        <div class="tx-details">
+                            ${purchaseRows}
+                            <div class="tx-row">
+                                <span class="tx-label">Solde avant opération :</span>
+                                <span>${formatDH(balanceBefore)}</span>
+                            </div>
+                            <div class="tx-row tx-total">
+                                <span>Solde après opération :</span>
+                                <span class="text-success">${formatDH(balanceAfter)}</span>
+                            </div>
+                        </div>
+                        ${noteHtml}
+                        ${t.id ? `<div class="tx-ref">Réf : ${escapeHtml(t.id)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleSaveBonusRate(e) {
+            e.preventDefault();
+            await runWithLoader(async () => {
+                db.bonusRate = parseFloat(settingBonusRate.value) || 0;
+                saveCache(); applyBonusRateUI(); updateTxPreview();
+                await apiPost({ action: 'saveBonusRate', bonusRate: db.bonusRate }, "Enregistrement des paramètres...");
+            }, "Enregistrement des paramètres...");
+            Swal.fire({ icon: 'success', title: 'Enregistré', confirmButtonColor: '#059669' });
+        }
+
+        function renderAdminPasswordsList() {
+            adminPasswordsList.innerHTML = db.adminPasswords.map(a => `
+                <div class="d-flex justify-content-between align-items-center bg-white border rounded-3 p-2 mb-2">
+                    <div><strong class="small">${escapeHtml(a.label)}</strong><div class="text-muted small">••••••••</div></div>
+                    <button class="btn btn-sm btn-outline-danger" ${db.adminPasswords.length <= 1 ? 'disabled' : ''} onclick="deleteAdminPassword('${a.id}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        async function handleAddAdminPassword(e) {
+            e.preventDefault();
+            await runWithLoader(async () => {
+                db.adminPasswords.push({ id: 'PWD-' + Date.now(), label: newAdminPassLabel.value.trim(), password: newAdminPassValue.value });
+                saveCache(); addAdminPassForm.reset(); renderAdminPasswordsList();
+                await apiPost({ action: 'saveAdmins', admins: db.adminPasswords }, "Enregistrement des paramètres...");
+            }, "Enregistrement des paramètres...");
+        }
+
+        async function deleteAdminPassword(id) {
+            if (db.adminPasswords.length <= 1) return;
+            await runWithLoader(async () => {
+                db.adminPasswords = db.adminPasswords.filter(a => a.id !== id);
+                saveCache(); renderAdminPasswordsList();
+                await apiPost({ action: 'saveAdmins', admins: db.adminPasswords }, "Suppression en cours...");
+            }, "Suppression en cours...");
+        }
+
+        function exportDataJSON() {
+            const b = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'backup.json'; a.click();
+        }
+        function importDataJSON(e) {
+            const f = e.target.files[0]; if (!f) return;
+            showLoader("Importation en cours...");
+            const rd = new FileReader();
+            rd.onload = async evt => {
+                try {
+                    const p = JSON.parse(evt.target.result);
+                    db = { ...db, ...p, branding: { ...DEFAULT_BRANDING, ...(p.branding || {}) } };
+                    saveCache(); applyBonusRateUI(); applyBrandingUI(); updateAdminKPIs(); renderClientsList(); renderAdminPasswordsList();
+                    await apiPost({ action: 'importData', payload: db }, "Importation en cours...");
+                    Swal.fire({ icon: 'success', title: 'Importé', confirmButtonColor: db.branding.colorPrimary });
+                } catch {
+                    Swal.fire({ icon: 'error', title: 'Fichier invalide', confirmButtonColor: '#059669' });
+                } finally {
+                    e.target.value = '';
+                    hideLoader();
+                }
+            };
+            rd.onerror = () => {
+                e.target.value = '';
+                hideLoader();
+                Swal.fire({ icon: 'error', title: 'Erreur de lecture', confirmButtonColor: '#059669' });
+            };
+            rd.readAsText(f);
+        }
+
+        function renderQrIntoElement(el, phone, size = 180) {
+            el.innerHTML = '';
+            new QRCode(el, { text: QR_PREFIX + normalizePhone(phone), width: size, height: size, colorDark: db.branding.colorDark || '#047857', colorLight: '#ffffff' });
+        }
+        function renderClientDashboard() {
+            const phone = normalizePhone(currentSession.phone);
+            const c = db.clients.find(x => normalizePhone(x.phone) === phone) || currentSession.cachedClient;
+            if (!c) return logout();
+            cViewName.textContent = c.name; cViewPhone.textContent = c.phone; cViewBalance.textContent = formatDH(c.balance);
+            renderQrIntoElement(clientQrCanvas, phone, 180);
+            clientQrCaption.textContent = QR_PREFIX + phone;
+            const txs = db.transactions.filter(t => normalizePhone(t.phone) === phone);
+            clientHistoryContainer.innerHTML = renderTransactionsHTML(txs.length ? txs : (currentSession.cachedTxs || []));
+        }
+        function downloadClientQr() {
+            const cv = clientQrCanvas.querySelector('canvas');
+            if (!cv) return;
+            const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `qr_${normalizePhone(currentSession.phone)}.png`; a.click();
+        }
+        async function handleClientChangeCode(e) {
+            e.preventDefault();
+            const phone = normalizePhone(currentSession.phone);
+            const oldCode = cOldCode.value.trim();
+            const newCode = cNewCode.value.trim();
+            let res = null;
+
+            await runWithLoader(async () => {
+                res = await apiPost({ action: 'changeClientCode', phone, oldCode, newCode }, "Changement de code en cours...");
+            }, "Changement de code en cours...");
+
+            if (res && res.ok === false) return Swal.fire({ icon: 'error', title: res.error, confirmButtonColor: '#059669' });
+            const c = db.clients.find(x => normalizePhone(x.phone) === phone);
+            if (c) c.accessCode = newCode;
+            saveCache(); cOldCode.value = ''; cNewCode.value = ''; clientChangeCodeModalInstance.hide();
+            Swal.fire({ icon: 'success', title: 'Code mis à jour', confirmButtonColor: '#059669' });
+        }
+
+        async function openQrScanner(mode) {
+            qrScannerMode = mode; qrStatusText.textContent = 'Caméra...'; qrScannerModalInstance.show();
+            try {
+                if (!qrScannerInstance) qrScannerInstance = new Html5Qrcode('qrReaderContainer');
+                await qrScannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 220 } }, async txt => {
+                    const phone = normalizePhone(txt.startsWith(QR_PREFIX) ? txt.slice(QR_PREFIX.length) : txt);
+                    await stopQrScanner(); qrScannerModalInstance.hide();
+                    const c = db.clients.find(x => normalizePhone(x.phone) === phone);
+                    if (!c) return Swal.fire({ icon: 'warning', title: 'Introuvable', confirmButtonColor: '#059669' });
+                    if (qrScannerMode === 'clients') { switchAdminTab('clients'); clientSearchInput.value = c.phone; renderClientsList(); openAdminHistory(c.phone); }
+                    else { switchAdminTab('tx'); selectClientForTx(c.phone); }
+                }, () => {});
+                qrStatusText.textContent = 'Placez le QR dans le cadre.';
+            } catch { qrStatusText.textContent = 'Caméra indisponible (HTTPS requis).'; }
+        }
+        async function stopQrScanner() { if (qrScannerInstance?.isScanning) { try { await qrScannerInstance.stop(); } catch {} } }
+    </script>
+</body>
+</html>
